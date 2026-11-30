@@ -487,7 +487,7 @@ namespace BC {
             c.font = "bold 11px monospace";
             c.textAlign = "center";
             c.fillStyle = p.color;
-            c.fillText(p.label!, p.x, p.y);
+            if (p.label) c.fillText(typeof p.label === "string" ? p.label : tr(...p.label), p.x, p.y);
             break;
           case "smoke":
             c.globalAlpha = f * 0.38;

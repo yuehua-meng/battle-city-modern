@@ -4,11 +4,11 @@ var BC;
     BC.CELL = 32, BC.COLS = 23, BC.ROWS = 14, BC.W = BC.COLS * BC.CELL, BC.H = BC.ROWS * BC.CELL;
     BC.DX = [0, 1, 0, -1], BC.DY = [-1, 0, 1, 0];
     BC.supplyNames = {
-        shovel: "基地加固",
-        bomb: "全域爆破",
-        freeze: "敌军冻结",
-        star: "火力升级",
-        shield: "护盾启动",
+        shovel: ["基地加固", "Base fortified"],
+        bomb: ["全域爆破", "Field cleared"],
+        freeze: ["敌军冻结", "Enemies frozen"],
+        star: ["火力升级", "Firepower up"],
+        shield: ["护盾启动", "Shield active"],
     };
     BC.symbols = {
         shovel: "▧",
@@ -26,6 +26,58 @@ var BC;
         };
     }
     BC.seeded = seeded;
+})(BC || (BC = {}));
+var BC;
+(function (BC) {
+    BC.language = "zh-CN";
+    const preferenceKey = "armor-arcade.language";
+    function restoreLanguage() {
+        try {
+            BC.language = localStorage.getItem(preferenceKey) === "en" ? "en" : "zh-CN";
+        }
+        catch {
+            BC.language = "zh-CN";
+        }
+    }
+    BC.restoreLanguage = restoreLanguage;
+    function chooseLanguage(next) {
+        BC.language = next;
+        try {
+            localStorage.setItem(preferenceKey, next);
+        }
+        catch {
+            // The selection still works for this visit when storage is unavailable.
+        }
+    }
+    BC.chooseLanguage = chooseLanguage;
+    function tr(chinese, english) {
+        return BC.language === "en" ? english : chinese;
+    }
+    BC.tr = tr;
+    // Keep the original Chinese markup as the default and fallback copy.
+    function bindStaticTranslations(root) {
+        const updates = [];
+        const nodes = root.querySelectorAll("[data-en], [data-en-label], [data-en-title]");
+        for (const node of Array.from(nodes)) {
+            if (node.dataset.en !== undefined) {
+                const chinese = node.textContent || "";
+                const english = node.dataset.en;
+                updates.push(() => { node.textContent = tr(chinese, english); });
+            }
+            for (const [dataKey, attribute] of [["enLabel", "aria-label"], ["enTitle", "title"]]) {
+                const english = node.dataset[dataKey];
+                if (english === undefined)
+                    continue;
+                const chinese = node.getAttribute(attribute) || "";
+                updates.push(() => node.setAttribute(attribute, tr(chinese, english)));
+            }
+        }
+        return () => {
+            root.documentElement.lang = BC.language;
+            updates.forEach(update => update());
+        };
+    }
+    BC.bindStaticTranslations = bindStaticTranslations;
 })(BC || (BC = {}));
 var BC;
 (function (BC) {
@@ -134,7 +186,11 @@ var BC;
 })(BC || (BC = {}));
 var BC;
 (function (BC) {
-    BC.sectors = ["边境前哨", "冻土走廊", "熔铁防线"];
+    BC.sectors = [
+        ["边境前哨", "Frontier Outpost"],
+        ["冻土走廊", "Frozen Corridor"],
+        ["熔铁防线", "Ironworks Defense Line"],
+    ];
     BC.base = { x: 11, y: 13 };
     BC.fortCells = [
         [10, 12],
@@ -698,7 +754,7 @@ var BC;
             this.player.hp--;
             if (this.player.hp > 0) {
                 this.player.hit = 0.22;
-                this.fx.text(this.player.x, this.player.y - 15, "装甲 −1", "#ffbf83");
+                this.fx.text(this.player.x, this.player.y - 15, ["装甲 −1", "Armor −1"], "#ffbf83");
                 this.audio.play("steel");
                 return;
             }
@@ -1285,7 +1341,8 @@ var BC;
                         c.font = "bold 11px monospace";
                         c.textAlign = "center";
                         c.fillStyle = p.color;
-                        c.fillText(p.label, p.x, p.y);
+                        if (p.label)
+                            c.fillText(typeof p.label === "string" ? p.label : BC.tr(...p.label), p.x, p.y);
                         break;
                     case "smoke":
                         c.globalAlpha = f * 0.38;
@@ -1399,6 +1456,22 @@ var BC;
         const audio = new BC.Synth(), game = new BC.Engine(audio), view = new BC.Renderer(el("battle"), el("radar"));
         const sector = el("sector"), manual = el("manual"), overlay = el("overlay");
         const pauseButton = el("pause"), muteButton = el("mute");
+        const languageButton = el("language");
+        const translatePage = BC.bindStaticTranslations(document);
+        function refreshLanguage() {
+            translatePage();
+            languageButton.textContent = BC.tr("English", "中文");
+            languageButton.lang = BC.tr("en", "zh-CN");
+            Array.from(sector.options).forEach((option, index) => {
+                option.textContent = String(index + 1).padStart(2, "0") + "　" + BC.tr(...BC.sectors[index]);
+            });
+            syncMute();
+            sync(true);
+        }
+        languageButton.onclick = () => {
+            BC.chooseLanguage(BC.language === "en" ? "zh-CN" : "en");
+            refreshLanguage();
+        };
         const keys = new Map(), held = new Set();
         let touchDir = null, touchFire = false, stickPointer = null, firePointer = null;
         const directions = {
@@ -1447,9 +1520,14 @@ var BC;
         function toggleMute() {
             audio.unlock();
             audio.toggle();
+            syncMute();
+        }
+        function syncMute() {
             muteButton.innerHTML = "<i>" + icon(audio.muted ? "silent" : "sound") + "</i>";
             muteButton.setAttribute("aria-pressed", String(audio.muted));
-            muteButton.setAttribute("aria-label", audio.muted ? "开启声音" : "静音");
+            const label = audio.muted ? BC.tr("开启声音", "Unmute") : BC.tr("静音", "Mute");
+            muteButton.setAttribute("aria-label", label);
+            muteButton.title = label + " (M)";
         }
         function act() {
             if (manual.open)
@@ -1476,7 +1554,7 @@ var BC;
                     break;
             }
         }
-        function sync() {
+        function sync(refreshText = false) {
             if (game.score > best) {
                 best = game.score;
                 try {
@@ -1485,53 +1563,55 @@ var BC;
                 catch { }
             }
             const shield = Math.ceil(game.shield), key = [game.score, best, game.lives, game.player.hp, game.baseHp, game.power, game.remaining, game.total, shield, game.level].join("/");
-            if (key !== hudKey) {
+            if (refreshText || key !== hudKey) {
                 const score = (v) => String(v).padStart(6, "0");
                 el("score").textContent = score(game.score);
                 el("best").textContent = score(best);
                 el("enemyCount").textContent = String(game.remaining).padStart(2, "0");
                 el("enemies").innerHTML = Array.from({ length: game.total }, (_, i) => '<span class="' + (i < game.remaining ? "" : "dead") + '">' + icon("unit") + "</span>").join("");
                 el("lives").innerHTML = Array.from({ length: 3 }, (_, i) => '<span class="' + (i < game.lives ? "" : "dead") + '">' + icon("heart") + "</span>").join("");
-                el("lives").setAttribute("aria-label", game.lives + " 条生命");
+                el("lives").setAttribute("aria-label", BC.tr(game.lives + " 条生命", "Lives: " + game.lives));
                 el("baseHealth").textContent = Math.round(100 * game.baseHp / BC.BASE_MAX_HP) + "%";
                 el("armorHealth").textContent = game.player.hp + "/" + BC.PLAYER_MAX_HP;
                 el("power").textContent = "LV." + game.power;
                 el("bars").innerHTML = [1, 2, 3]
                     .map((i) => '<i class="' + (i <= game.power ? "lit" : "") + '"></i>')
                     .join("");
-                el("shield").textContent = shield ? "生效 · " + shield + "s" : "待机";
+                el("shield").textContent = shield ? BC.tr("生效", "Active") + " · " + shield + "s" : BC.tr("待机", "Standby");
                 sector.value = String(game.level);
                 el("zoneCode").textContent = "SEC-0" + (game.level + 1);
-                el("zoneName").textContent = BC.sectors[game.level];
+                el("zoneName").textContent = BC.tr(...BC.sectors[game.level]);
                 hudKey = key;
             }
             const screen = [game.mode, game.level, game.failedBase].join("/");
-            if (screen === screenKey)
+            if (screen === screenKey && !refreshText)
                 return;
+            if (screen !== screenKey)
+                clearInput();
             screenKey = screen;
-            clearInput();
             overlay.hidden = game.mode === "playing";
             pauseButton.disabled = !(game.mode === "playing" || game.mode === "paused");
             pauseButton.innerHTML = "<i>" + icon(game.mode === "paused" ? "play" : "pause") + "</i>";
-            pauseButton.setAttribute("aria-label", game.mode === "paused" ? "继续游戏" : "暂停");
+            pauseButton.setAttribute("aria-label", game.mode === "paused" ? BC.tr("继续游戏", "Resume") : BC.tr("暂停", "Pause"));
+            pauseButton.title = BC.tr("暂停 / 继续 (P)", "Pause / resume (P)");
             if (overlay.hidden)
                 return;
             const screens = {
-                ready: ["MISSION STANDBY", "准备部署", "守住核心基地，歼灭所有敌方坦克。", "开始行动"],
-                paused: ["MISSION PAUSED", "行动暂停", "战场已暂停，准备好后即可继续。", "继续行动"],
+                ready: ["MISSION STANDBY", BC.tr("准备部署", "Ready to deploy"), BC.tr("守住核心基地，歼灭所有敌方坦克。", "Defend the base and destroy all enemy tanks."), BC.tr("开始行动", "Start mission")],
+                paused: ["MISSION PAUSED", BC.tr("行动暂停", "Paused"), BC.tr("战场已暂停，准备好后即可继续。", "Resume when you’re ready."), BC.tr("继续行动", "Resume mission")],
                 cleared: [
                     "SECTOR CLEARED",
-                    "战区肃清",
-                    "即将进入下一战区 · " + (BC.sectors[game.level + 1] || ""),
-                    "立即进入",
+                    BC.tr("战区肃清", "Sector secured"),
+                    BC.tr("即将进入下一战区", "Next sector") + " · " + (BC.sectors[game.level + 1] ? BC.tr(...BC.sectors[game.level + 1]) : ""),
+                    BC.tr("立即进入", "Advance now"),
                 ],
                 lost: [
                     "MISSION FAILED",
-                    "任务失败",
-                    (game.failedBase ? "核心基地已被摧毁。" : "玩家坦克已耗尽。") + " 得分 " + game.score,
-                    "重新部署",
+                    BC.tr("任务失败", "Defeat"),
+                    (game.failedBase ? BC.tr("核心基地已被摧毁。", "Your base was destroyed.") : BC.tr("玩家坦克已耗尽。", "You have no tanks left.")) + BC.tr(" 得分 ", " Score: ") + game.score,
+                    BC.tr("重新部署", "Redeploy"),
                 ],
-                won: ["MISSION COMPLETE", "全线告捷", "三个战区均已肃清。最终得分 " + game.score, "再次出击"],
+                won: ["MISSION COMPLETE", BC.tr("全线告捷", "Victory"), BC.tr("三个战区均已肃清。最终得分 ", "All three sectors secured. Final score: ") + game.score, BC.tr("再次出击", "Play again")],
             };
             const info = screens[game.mode];
             ["overline", "overlayTitle", "overlayText", "actionText"].forEach((id, i) => (el(id).textContent = info[i]));
@@ -1684,7 +1764,8 @@ var BC;
             requestAnimationFrame(frame);
         }
         view.resize();
-        sync();
+        BC.restoreLanguage();
+        refreshLanguage();
         view.render(game, 0);
         requestAnimationFrame(frame);
     }

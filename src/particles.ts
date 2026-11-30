@@ -7,7 +7,7 @@ namespace BC {
     size: number;
     color: string;
     type: "spark" | "smoke" | "ring" | "chip" | "text" | "flame";
-    label?: string;
+    label?: string | Bilingual;
   }
   export class Effects {
     items: Particle[] = [];
@@ -63,7 +63,7 @@ namespace BC {
       this.burst(x, y, "#ffe79a", 12, 115);
       this.shake = Math.max(this.shake, 3.5);
     }
-    text(x: number, y: number, label: string, color = "#dcff78") {
+    text(x: number, y: number, label: string | Bilingual, color = "#dcff78") {
       this.items.push({ x, y, vx: 0, vy: -18, life: 1, max: 1, size: 12, color, type: "text", label });
     }
     step(dt: number) {

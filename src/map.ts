@@ -1,5 +1,9 @@
 namespace BC {
-  export const sectors = ["边境前哨", "冻土走廊", "熔铁防线"];
+  export const sectors: Bilingual[] = [
+    ["边境前哨", "Frontier Outpost"],
+    ["冻土走廊", "Frozen Corridor"],
+    ["熔铁防线", "Ironworks Defense Line"],
+  ];
   export const base = { x: 11, y: 13 };
   export const fortCells = [
     [10, 12],

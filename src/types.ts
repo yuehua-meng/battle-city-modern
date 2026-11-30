@@ -49,12 +49,12 @@ namespace BC {
     dir: Dir | null;
     fire: boolean;
   }
-  export const supplyNames: Record<Supply, string> = {
-    shovel: "基地加固",
-    bomb: "全域爆破",
-    freeze: "敌军冻结",
-    star: "火力升级",
-    shield: "护盾启动",
+  export const supplyNames: Record<Supply, Bilingual> = {
+    shovel: ["基地加固", "Base fortified"],
+    bomb: ["全域爆破", "Field cleared"],
+    freeze: ["敌军冻结", "Enemies frozen"],
+    star: ["火力升级", "Firepower up"],
+    shield: ["护盾启动", "Shield active"],
   };
   export const symbols: Record<Supply, string> = {
     shovel: "▧",

@@ -12,7 +12,7 @@ Fire across a canal, blast a gap in a brick wall, and race back to defend the go
 
 ## Play your first round
 
-1. Download and extract the ZIP, open **`index.html`** in your browser, and click **开始行动** (Start mission).
+1. Download and extract the ZIP, then open **`index.html`** in your browser. The game opens in Chinese on your first visit. Select **English** in the top bar and click **Start mission**. You can switch languages during play, and the browser remembers your choice next time.
 2. Move with **WASD** or the **arrow keys**. **Hold Space** to keep firing. On a touchscreen, steer with the left stick and hold the fire button on the right.
 3. Defend the golden base at the bottom of the map. Clear every enemy to advance. Your score, remaining lives, and firepower carry over to the next sector.
 

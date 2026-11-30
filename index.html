@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b100e" />
     <title>Battle City · Modern Edition</title>
-    <link rel="stylesheet" href="./style.css" />
-    <script defer src="./game.js"></script>
+    <link rel="stylesheet" href="./style.css?v=2" />
+    <script defer src="./game.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -14,10 +14,11 @@
         <div class="brand">
           <span class="brand-mark" data-icon="brand"></span><strong>ARMOR<span>ARCADE</span></strong>
         </div>
-        <nav aria-label="主导航">
-          <button id="gameTab" class="selected">游戏终端</button><button id="guideTab">作战手册</button>
+        <nav aria-label="主导航" data-en-label="Main navigation">
+          <button id="gameTab" class="selected" data-en="Game">游戏终端</button><button id="guideTab" data-en="Field guide">作战手册</button>
         </nav>
-        <span class="online"><i></i> 系统在线</span>
+        <span class="online"><i></i> <span data-en="System online">系统在线</span></span>
+        <button id="language" lang="en" type="button">English</button>
       </div>
     </header>
     <main>
@@ -27,10 +28,10 @@
           <h1>BATTLE <em>CITY</em></h1>
         </div>
         <div class="mission">
-          <label for="sector">战区选择 <span>/ SECTOR</span></label>
+          <label for="sector"><span data-en="Sector">战区选择</span> <span>/ SECTOR</span></label>
           <div>
             <i data-icon="layers"></i
-            ><select id="sector" aria-label="战区选择">
+            ><select id="sector" aria-label="战区选择" data-en-label="Select sector">
               <option value="0">01　边境前哨</option>
               <option value="1">02　冻土走廊</option>
               <option value="2">03　熔铁防线</option></select
@@ -39,13 +40,13 @@
         </div>
       </section>
       <div class="dashboard">
-        <section class="arena panel" aria-label="战场">
+        <section class="arena panel" aria-label="战场" data-en-label="Battlefield">
           <div class="panel-head">
-            <h2><i data-icon="focus"></i>战场视窗 <small>/ BATTLEFIELD</small></h2>
+            <h2><i data-icon="focus"></i><span data-en="Battlefield">战场视窗</span> <small>/ BATTLEFIELD</small></h2>
             <span class="feed"><b></b> LIVE FEED</span>
           </div>
           <div class="field" id="field">
-            <canvas id="battle" aria-label="坦克大战游戏画布"></canvas> <span class="corner tl"></span
+            <canvas id="battle" aria-label="坦克大战游戏画布" data-en-label="Battle City game canvas"></canvas> <span class="corner tl"></span
             ><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
             <div id="overlay" class="overlay">
               <div class="brief">
@@ -56,7 +57,7 @@
                 <button class="primary" id="action">
                   <i data-icon="play"></i><span id="actionText">开始行动</span><kbd>↵</kbd>
                 </button>
-                <div class="brief-controls"><span>WASD 移动</span><b>·</b><span>空格 开火</span></div>
+                <div class="brief-controls"><span data-en="WASD to move">WASD 移动</span><b>·</b><span data-en="Space to fire">空格 开火</span><span class="touch-hint" data-en="Left stick to move · Right button to fire">左侧摇杆移动 · 右侧按钮开火</span></div>
               </div>
             </div>
           </div>
@@ -69,89 +70,89 @@
         <aside>
           <section class="panel stats">
             <div class="panel-head">
-              <h2><i data-icon="pulse"></i>作战数据 <small>/ HUD</small></h2>
+              <h2><i data-icon="pulse"></i><span data-en="Combat stats">作战数据</span> <small>/ HUD</small></h2>
             </div>
             <div class="stats-body">
-              <div class="score-label">当前得分 <i data-icon="target"></i></div>
+              <div class="score-label"><span data-en="Score">当前得分</span> <i data-icon="target"></i></div>
               <strong id="score">000000</strong>
               <div class="best">
-                <span><i data-icon="trophy"></i> 历史最高</span><b id="best">000000</b>
+                <span><i data-icon="trophy"></i> <span data-en="High score">历史最高</span></span><b id="best">000000</b>
               </div>
               <div class="divider"></div>
-              <div class="stat-line"><span>剩余敌军</span><b id="enemyCount">12</b></div>
+              <div class="stat-line"><span data-en="Enemies left">剩余敌军</span><b id="enemyCount">12</b></div>
               <div class="units" id="enemies"></div>
               <div class="stat-line">
-                <span>玩家生命</span>
+                <span data-en="Lives">玩家生命</span>
                 <div id="lives" class="lives"></div>
               </div>
-              <div class="stat-line"><span>基地耐久</span><b id="baseHealth"></b></div>
-              <div class="stat-line"><span>坦克装甲</span><b id="armorHealth"></b></div>
+              <div class="stat-line"><span data-en="Base health">基地耐久</span><b id="baseHealth"></b></div>
+              <div class="stat-line"><span data-en="Armor">坦克装甲</span><b id="armorHealth"></b></div>
               <div class="stat-line">
-                <span>火力等级</span>
+                <span data-en="Firepower">火力等级</span>
                 <div class="power"><b id="power">LV.1</b><span id="bars"></span></div>
               </div>
-              <div class="stat-line"><span>护盾状态</span><b class="shield" id="shield">待机</b></div>
+              <div class="stat-line"><span data-en="Shield">护盾状态</span><b class="shield" id="shield">待机</b></div>
             </div>
           </section>
           <section class="panel radar-panel">
             <div class="panel-head">
-              <h2><i data-icon="radar"></i>战区雷达 <small>/ RADAR</small></h2>
+              <h2><i data-icon="radar"></i><span data-en="Radar">战区雷达</span> <small>/ RADAR</small></h2>
             </div>
             <div class="radar-wrap">
-              <canvas id="radar" width="400" height="132" aria-label="实时战区雷达"></canvas>
+              <canvas id="radar" width="400" height="132" aria-label="实时战区雷达" data-en-label="Live sector radar"></canvas>
             </div>
             <div class="legend">
-              <span><b></b>友军</span><span><b></b>敌军</span><span><b></b>基地</span>
+              <span><b></b><span data-en="Allies">友军</span></span><span><b></b><span data-en="Enemies">敌军</span></span><span><b></b><span data-en="Base">基地</span></span>
             </div>
           </section>
         </aside>
       </div>
       <div class="console panel">
         <div class="keys">
-          <span class="keys-heading"><i data-icon="keyboard"></i> 操作</span
-          ><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>SPACE</kbd> 开火</span
-          ><span><kbd>P</kbd> 暂停</span>
+          <span class="keys-heading"><i data-icon="keyboard"></i> <span data-en="Controls">操作</span></span
+          ><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-en="Move">移动</span></span><span><kbd>SPACE</kbd> <span data-en="Fire">开火</span></span
+          ><span><kbd>P</kbd> <span data-en="Pause">暂停</span></span>
         </div>
         <div class="commands">
           <button id="pause" aria-label="暂停" title="暂停 / 继续 (P)"><i data-icon="pause"></i></button
           ><button id="mute" aria-label="静音" title="静音 (M)"><i data-icon="sound"></i></button
-          ><button id="restart" aria-label="重新开始" title="重新开始 (R)">
+          ><button id="restart" aria-label="重新开始" data-en-label="Restart" title="重新开始 (R)" data-en-title="Restart (R)">
             <i data-icon="restart"></i>
           </button>
         </div>
       </div>
-      <div class="touch-controls" aria-label="触屏操作">
-        <div id="stick" aria-label="方向摇杆"><span>✥</span></div>
-        <button id="fire">开火</button>
+      <div class="touch-controls" aria-label="触屏操作" data-en-label="Touch controls">
+        <div id="stick" aria-label="方向摇杆" data-en-label="Movement stick"><span>✥</span></div>
+        <button id="fire" data-en="Fire">开火</button>
       </div>
     </main>
     <dialog id="manual">
       <div class="manual-head">
-        <h2>作战手册</h2>
-        <button id="closeGuide" aria-label="关闭">×</button>
+        <h2 data-en="Field guide">作战手册</h2>
+        <button id="closeGuide" aria-label="关闭" data-en-label="Close">×</button>
       </div>
-      <p>守住地图下方的金色基地。清除本区敌军后前往下一战区，连续完成三个战区即可通关。</p>
-      <p>基地耐久为 100 点，敌弹每次命中扣 2 点。玩家坦克有 5 点装甲，护盾可抵挡伤害；装甲耗尽才损失一条命。进入下一战区时，基地和装甲都会修满。</p>
-      <h3>驾驶与射击</h3>
-      <p>
+      <p data-en="Defend the golden base at the bottom of the map. Destroy every enemy to advance. Clear all three sectors to win.">守住地图下方的金色基地。清除本区敌军后前往下一战区，连续完成三个战区即可通关。</p>
+      <p data-en="The base starts with 100 health and loses 2 per enemy hit. Your tank has 5 armor. A shield blocks damage. Lose all armor and you lose a life. The base and your armor are fully repaired in each new sector.">基地耐久为 100 点，敌弹每次命中扣 2 点。玩家坦克有 5 点装甲，护盾可抵挡伤害；装甲耗尽才损失一条命。进入下一战区时，基地和装甲都会修满。</p>
+      <h3 data-en="Driving and firing">驾驶与射击</h3>
+      <p data-en="Move with WASD or the arrow keys. Hold Space to fire. Press P or Esc to pause, R to restart the sector, or M to mute. On touchscreens, steer with the left stick and fire with the right button.">
         WASD 或方向键移动，按住空格连射。P 或 Esc 暂停，R 重开当前战区，M 静音。触屏使用左侧摇杆和右侧开火键。
       </p>
-      <h3>地形</h3>
-      <p>
+      <h3 data-en="Terrain">地形</h3>
+      <p data-en="Chip away at brick walls with each shot. Level 3 shells can break steel. Shells fly over water, tanks slide on ice, and foliage conceals tanks.">
         砖墙可逐块击碎。钢板能挡住普通炮弹，三级火力可破甲。水面仅允许炮弹飞越，冰面会打滑，草丛可遮蔽坦克。
       </p>
-      <h3>战场补给</h3>
+      <h3 data-en="Power-ups">战场补给</h3>
       <dl>
-        <dt>▧ 加固</dt>
-        <dd>基地获得 12 秒钢墙。</dd>
-        <dt>✹ 炸弹</dt>
-        <dd>清除场上敌军。</dd>
-        <dt>❄ 冻结</dt>
-        <dd>敌军停止行动和射击 6 秒。</dd>
-        <dt>★ 升级</dt>
-        <dd>提高射速与弹速，最多三级。</dd>
-        <dt>◇ 护盾</dt>
-        <dd>抵挡伤害 8 秒。</dd>
+        <dt data-en="▧ Shovel">▧ 加固</dt>
+        <dd data-en="Protects the base with steel walls for 12 seconds.">基地获得 12 秒钢墙。</dd>
+        <dt data-en="✹ Bomb">✹ 炸弹</dt>
+        <dd data-en="Destroys every enemy currently on the field.">清除场上敌军。</dd>
+        <dt data-en="❄ Freeze">❄ 冻结</dt>
+        <dd data-en="Stops enemies from moving or firing for 6 seconds.">敌军停止行动和射击 6 秒。</dd>
+        <dt data-en="★ Star">★ 升级</dt>
+        <dd data-en="Increases firing rate and shell speed, up to level 3.">提高射速与弹速，最多三级。</dd>
+        <dt data-en="◇ Shield">◇ 护盾</dt>
+        <dd data-en="Blocks damage for 8 seconds.">抵挡伤害 8 秒。</dd>
       </dl>
     </dialog>
   </body>

@@ -9,6 +9,29 @@ const browser = { document: { addEventListener() {} } };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../game.js"), "utf8"), browser);
 vm.runInNewContext("Math.random = BC.seeded(37)", browser);
 const { Engine, center, COLS, ROWS, fortCells, base } = browser.BC;
+test("language defaults to Chinese, persists both choices, and handles unavailable storage", () => {
+  const saved = new Map();
+  const storage = { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) };
+  const bundle = fs.readFileSync(path.join(__dirname, "../game.js"), "utf8");
+  function openGame(localStorage) {
+    const page = { document: { addEventListener() {} }, localStorage };
+    vm.runInNewContext(bundle, page);
+    page.BC.restoreLanguage();
+    return page.BC;
+  }
+  let page = openGame(storage);
+  assert.equal(page.language, "zh-CN");
+  page.chooseLanguage("en");
+  page = openGame(storage);
+  assert.equal(page.tr(...page.sectors[0]), "Frontier Outpost");
+  page.chooseLanguage("zh-CN");
+  assert.equal(openGame(storage).language, "zh-CN");
+  saved.set("armor-arcade.language", "invalid");
+  assert.equal(openGame(storage).language, "zh-CN");
+  page = openGame(undefined);
+  page.chooseLanguage("en");
+  assert.equal(page.language, "en");
+});
 const idle = { dir: null, fire: false };
 const step = (g, frames, controls = idle) => {
   for (let i = 0; i < frames; i++) g.step(1 / 60, controls);

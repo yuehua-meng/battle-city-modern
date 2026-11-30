@@ -412,7 +412,7 @@ namespace BC {
       this.player.hp--;
       if (this.player.hp > 0) {
         this.player.hit = 0.22;
-        this.fx.text(this.player.x, this.player.y - 15, "装甲 −1", "#ffbf83");
+        this.fx.text(this.player.x, this.player.y - 15, ["装甲 −1", "Armor −1"], "#ffbf83");
         this.audio.play("steel");
         return;
       }

@@ -123,6 +123,28 @@ nav .selected:after {
 .online {
   margin-left: auto;
 }
+#language {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #1a211b;
+  color: var(--lime);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+html:lang(en) .mission label span:last-child,
+html:lang(en) .panel-head small {
+  display: none;
+}
+html:lang(en) .mission select {
+  width: 235px;
+  max-width: 49vw;
+}
+html:lang(en) .brief h2 {
+  letter-spacing: 0;
+}
+html:lang(en) dialog dl {
+  grid-template-columns: max-content 1fr;
+}
 .dot,
 .online i,
 .feed b {
@@ -177,7 +199,7 @@ h1 em {
   letter-spacing: 1px;
   margin-bottom: 7px;
 }
-.mission label span {
+.mission label span:last-child {
   font-size: 9px;
   color: #89988b;
 }
@@ -769,8 +791,13 @@ dd {
     font-size: 12px;
   }
   .online {
-    font-size: 0;
-    gap: 0;
+    display: none;
+  }
+  #language {
+    margin-left: auto;
+  }
+  .topbar {
+    gap: 8px;
   }
   .mast {
     margin-bottom: 13px;
@@ -972,6 +999,9 @@ dd {
 .brief-controls b {
   color: #6e7b64;
 }
+.brief-controls .touch-hint {
+  display: none;
+}
 @media (min-width: 731px) {
   main {
     width: min(94%, 1400px, max(880px, calc((100svh - 290px) * 2.15)));
@@ -1038,8 +1068,8 @@ dd {
   .brief-controls > * {
     display: none;
   }
-  .brief-controls:after {
-    content: "左侧摇杆移动 · 右侧按钮开火";
+  .brief-controls .touch-hint {
+    display: inline;
     font-size: 10px;
   }
 }

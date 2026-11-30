@@ -52,6 +52,22 @@ namespace BC {
       overlay = el("overlay");
     const pauseButton = el<HTMLButtonElement>("pause"),
       muteButton = el<HTMLButtonElement>("mute");
+    const languageButton = el<HTMLButtonElement>("language");
+    const translatePage = bindStaticTranslations(document);
+    function refreshLanguage() {
+      translatePage();
+      languageButton.textContent = tr("English", "中文");
+      languageButton.lang = tr("en", "zh-CN");
+      Array.from(sector.options).forEach((option, index) => {
+        option.textContent = String(index + 1).padStart(2, "0") + "　" + tr(...sectors[index]);
+      });
+      syncMute();
+      sync(true);
+    }
+    languageButton.onclick = () => {
+      chooseLanguage(language === "en" ? "zh-CN" : "en");
+      refreshLanguage();
+    };
     const keys = new Map<string, Dir>(),
       held = new Set<string>();
     let touchDir: Dir | null = null,
@@ -110,9 +126,14 @@ namespace BC {
     function toggleMute() {
       audio.unlock();
       audio.toggle();
+      syncMute();
+    }
+    function syncMute() {
       muteButton.innerHTML = "<i>" + icon(audio.muted ? "silent" : "sound") + "</i>";
       muteButton.setAttribute("aria-pressed", String(audio.muted));
-      muteButton.setAttribute("aria-label", audio.muted ? "开启声音" : "静音");
+      const label = audio.muted ? tr("开启声音", "Unmute") : tr("静音", "Mute");
+      muteButton.setAttribute("aria-label", label);
+      muteButton.title = label + " (M)";
     }
     function act() {
       if (manual.open) return;
@@ -138,7 +159,7 @@ namespace BC {
           break;
       }
     }
-    function sync() {
+    function sync(refreshText = false) {
       if (game.score > best) {
         best = game.score;
         try {
@@ -149,7 +170,7 @@ namespace BC {
         key = [game.score, best, game.lives, game.player.hp, game.baseHp, game.power, game.remaining, game.total, shield, game.level].join(
           "/",
         );
-      if (key !== hudKey) {
+      if (refreshText || key !== hudKey) {
         const score = (v: number) => String(v).padStart(6, "0");
         el("score").textContent = score(game.score);
         el("best").textContent = score(best);
@@ -162,44 +183,45 @@ namespace BC {
           { length: 3 },
           (_, i) => '<span class="' + (i < game.lives ? "" : "dead") + '">' + icon("heart") + "</span>",
         ).join("");
-        el("lives").setAttribute("aria-label", game.lives + " 条生命");
+        el("lives").setAttribute("aria-label", tr(game.lives + " 条生命", "Lives: " + game.lives));
         el("baseHealth").textContent = Math.round(100 * game.baseHp / BASE_MAX_HP) + "%";
         el("armorHealth").textContent = game.player.hp + "/" + PLAYER_MAX_HP;
         el("power").textContent = "LV." + game.power;
         el("bars").innerHTML = [1, 2, 3]
           .map((i) => '<i class="' + (i <= game.power ? "lit" : "") + '"></i>')
           .join("");
-        el("shield").textContent = shield ? "生效 · " + shield + "s" : "待机";
+        el("shield").textContent = shield ? tr("生效", "Active") + " · " + shield + "s" : tr("待机", "Standby");
         sector.value = String(game.level);
         el("zoneCode").textContent = "SEC-0" + (game.level + 1);
-        el("zoneName").textContent = sectors[game.level];
+        el("zoneName").textContent = tr(...sectors[game.level]);
         hudKey = key;
       }
       const screen = [game.mode, game.level, game.failedBase].join("/");
-      if (screen === screenKey) return;
+      if (screen === screenKey && !refreshText) return;
+      if (screen !== screenKey) clearInput();
       screenKey = screen;
-      clearInput();
       overlay.hidden = game.mode === "playing";
       pauseButton.disabled = !(game.mode === "playing" || game.mode === "paused");
       pauseButton.innerHTML = "<i>" + icon(game.mode === "paused" ? "play" : "pause") + "</i>";
-      pauseButton.setAttribute("aria-label", game.mode === "paused" ? "继续游戏" : "暂停");
+      pauseButton.setAttribute("aria-label", game.mode === "paused" ? tr("继续游戏", "Resume") : tr("暂停", "Pause"));
+      pauseButton.title = tr("暂停 / 继续 (P)", "Pause / resume (P)");
       if (overlay.hidden) return;
       const screens: Record<Exclude<Mode, "playing">, string[]> = {
-        ready: ["MISSION STANDBY", "准备部署", "守住核心基地，歼灭所有敌方坦克。", "开始行动"],
-        paused: ["MISSION PAUSED", "行动暂停", "战场已暂停，准备好后即可继续。", "继续行动"],
+        ready: ["MISSION STANDBY", tr("准备部署", "Ready to deploy"), tr("守住核心基地，歼灭所有敌方坦克。", "Defend the base and destroy all enemy tanks."), tr("开始行动", "Start mission")],
+        paused: ["MISSION PAUSED", tr("行动暂停", "Paused"), tr("战场已暂停，准备好后即可继续。", "Resume when you’re ready."), tr("继续行动", "Resume mission")],
         cleared: [
           "SECTOR CLEARED",
-          "战区肃清",
-          "即将进入下一战区 · " + (sectors[game.level + 1] || ""),
-          "立即进入",
+          tr("战区肃清", "Sector secured"),
+          tr("即将进入下一战区", "Next sector") + " · " + (sectors[game.level + 1] ? tr(...sectors[game.level + 1]) : ""),
+          tr("立即进入", "Advance now"),
         ],
         lost: [
           "MISSION FAILED",
-          "任务失败",
-          (game.failedBase ? "核心基地已被摧毁。" : "玩家坦克已耗尽。") + " 得分 " + game.score,
-          "重新部署",
+          tr("任务失败", "Defeat"),
+          (game.failedBase ? tr("核心基地已被摧毁。", "Your base was destroyed.") : tr("玩家坦克已耗尽。", "You have no tanks left.")) + tr(" 得分 ", " Score: ") + game.score,
+          tr("重新部署", "Redeploy"),
         ],
-        won: ["MISSION COMPLETE", "全线告捷", "三个战区均已肃清。最终得分 " + game.score, "再次出击"],
+        won: ["MISSION COMPLETE", tr("全线告捷", "Victory"), tr("三个战区均已肃清。最终得分 ", "All three sectors secured. Final score: ") + game.score, tr("再次出击", "Play again")],
       };
       const info = screens[game.mode as Exclude<Mode, "playing">];
       ["overline", "overlayTitle", "overlayText", "actionText"].forEach(
@@ -338,7 +360,8 @@ namespace BC {
       requestAnimationFrame(frame);
     }
     view.resize();
-    sync();
+    restoreLanguage();
+    refreshLanguage();
     view.render(game, 0);
     requestAnimationFrame(frame);
   }

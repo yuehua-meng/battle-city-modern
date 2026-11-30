@@ -9,6 +9,7 @@
   },
   "files": [
     "src/types.ts",
+    "src/language.ts",
     "src/audio.ts",
     "src/map.ts",
     "src/particles.ts",
