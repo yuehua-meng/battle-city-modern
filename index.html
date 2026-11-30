@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b100e" />
+    <title>Battle City · Modern Edition</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./game.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" data-icon="brand"></span><strong>ARMOR<span>ARCADE</span></strong>
+        </div>
+        <nav aria-label="主导航">
+          <button id="gameTab" class="selected">游戏终端</button><button id="guideTab">作战手册</button>
+        </nav>
+        <span class="online"><i></i> 系统在线</span>
+      </div>
+    </header>
+    <main>
+      <section class="mast">
+        <div>
+          <div class="edition"><b></b> MODERN EDITION</div>
+          <h1>BATTLE <em>CITY</em></h1>
+        </div>
+        <div class="mission">
+          <label for="sector">战区选择 <span>/ SECTOR</span></label>
+          <div>
+            <i data-icon="layers"></i
+            ><select id="sector" aria-label="战区选择">
+              <option value="0">01　边境前哨</option>
+              <option value="1">02　冻土走廊</option>
+              <option value="2">03　熔铁防线</option></select
+            ><i data-icon="chevron"></i>
+          </div>
+        </div>
+      </section>
+      <div class="dashboard">
+        <section class="arena panel" aria-label="战场">
+          <div class="panel-head">
+            <h2><i data-icon="focus"></i>战场视窗 <small>/ BATTLEFIELD</small></h2>
+            <span class="feed"><b></b> LIVE FEED</span>
+          </div>
+          <div class="field" id="field">
+            <canvas id="battle" aria-label="坦克大战游戏画布"></canvas> <span class="corner tl"></span
+            ><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div id="overlay" class="overlay">
+              <div class="brief">
+                <div class="insignia"><i data-icon="tank"></i></div>
+                <div class="overline" id="overline">MISSION STANDBY</div>
+                <h2 id="overlayTitle">准备部署</h2>
+                <p id="overlayText">守住核心基地，歼灭所有敌方坦克。</p>
+                <button class="primary" id="action">
+                  <i data-icon="play"></i><span id="actionText">开始行动</span><kbd>↵</kbd>
+                </button>
+                <div class="brief-controls"><span>WASD 移动</span><b>·</b><span>空格 开火</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="arena-foot">
+            <span
+              ><i class="dot"></i><b id="zoneCode">SEC-01</b><s>/</s><span id="zoneName">边境前哨</span></span
+            ><span class="system-code">TACTICAL VIEW <s>//</s> <b>2D</b></span>
+          </div>
+        </section>
+        <aside>
+          <section class="panel stats">
+            <div class="panel-head">
+              <h2><i data-icon="pulse"></i>作战数据 <small>/ HUD</small></h2>
+            </div>
+            <div class="stats-body">
+              <div class="score-label">当前得分 <i data-icon="target"></i></div>
+              <strong id="score">000000</strong>
+              <div class="best">
+                <span><i data-icon="trophy"></i> 历史最高</span><b id="best">000000</b>
+              </div>
+              <div class="divider"></div>
+              <div class="stat-line"><span>剩余敌军</span><b id="enemyCount">12</b></div>
+              <div class="units" id="enemies"></div>
+              <div class="stat-line">
+                <span>玩家生命</span>
+                <div id="lives" class="lives"></div>
+              </div>
+              <div class="stat-line"><span>基地耐久</span><b id="baseHealth"></b></div>
+              <div class="stat-line"><span>坦克装甲</span><b id="armorHealth"></b></div>
+              <div class="stat-line">
+                <span>火力等级</span>
+                <div class="power"><b id="power">LV.1</b><span id="bars"></span></div>
+              </div>
+              <div class="stat-line"><span>护盾状态</span><b class="shield" id="shield">待机</b></div>
+            </div>
+          </section>
+          <section class="panel radar-panel">
+            <div class="panel-head">
+              <h2><i data-icon="radar"></i>战区雷达 <small>/ RADAR</small></h2>
+            </div>
+            <div class="radar-wrap">
+              <canvas id="radar" width="400" height="132" aria-label="实时战区雷达"></canvas>
+            </div>
+            <div class="legend">
+              <span><b></b>友军</span><span><b></b>敌军</span><span><b></b>基地</span>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <div class="console panel">
+        <div class="keys">
+          <span class="keys-heading"><i data-icon="keyboard"></i> 操作</span
+          ><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>SPACE</kbd> 开火</span
+          ><span><kbd>P</kbd> 暂停</span>
+        </div>
+        <div class="commands">
+          <button id="pause" aria-label="暂停" title="暂停 / 继续 (P)"><i data-icon="pause"></i></button
+          ><button id="mute" aria-label="静音" title="静音 (M)"><i data-icon="sound"></i></button
+          ><button id="restart" aria-label="重新开始" title="重新开始 (R)">
+            <i data-icon="restart"></i>
+          </button>
+        </div>
+      </div>
+      <div class="touch-controls" aria-label="触屏操作">
+        <div id="stick" aria-label="方向摇杆"><span>✥</span></div>
+        <button id="fire">开火</button>
+      </div>
+    </main>
+    <dialog id="manual">
+      <div class="manual-head">
+        <h2>作战手册</h2>
+        <button id="closeGuide" aria-label="关闭">×</button>
+      </div>
+      <p>守住地图下方的金色基地。清除本区敌军后前往下一战区，连续完成三个战区即可通关。</p>
+      <p>基地耐久为 100 点，敌弹每次命中扣 2 点。玩家坦克有 5 点装甲，护盾可抵挡伤害；装甲耗尽才损失一条命。进入下一战区时，基地和装甲都会修满。</p>
+      <h3>驾驶与射击</h3>
+      <p>
+        WASD 或方向键移动，按住空格连射。P 或 Esc 暂停，R 重开当前战区，M 静音。触屏使用左侧摇杆和右侧开火键。
+      </p>
+      <h3>地形</h3>
+      <p>
+        砖墙可逐块击碎。钢板能挡住普通炮弹，三级火力可破甲。水面仅允许炮弹飞越，冰面会打滑，草丛可遮蔽坦克。
+      </p>
+      <h3>战场补给</h3>
+      <dl>
+        <dt>▧ 加固</dt>
+        <dd>基地获得 12 秒钢墙。</dd>
+        <dt>✹ 炸弹</dt>
+        <dd>清除场上敌军。</dd>
+        <dt>❄ 冻结</dt>
+        <dd>敌军停止行动和射击 6 秒。</dd>
+        <dt>★ 升级</dt>
+        <dd>提高射速与弹速，最多三级。</dd>
+        <dt>◇ 护盾</dt>
+        <dd>抵挡伤害 8 秒。</dd>
+      </dl>
+    </dialog>
+  </body>
+</html>
