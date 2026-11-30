@@ -1,6 +1,6 @@
 # Battle City · Modern Edition
 
-**简体中文** · [English](README.en.md)
+**[▶ 在线试玩](https://yuehua-meng.github.io/battle-city-modern/)** · **简体中文** · [English](README.en.md)
 
 **坦克大战现代版**　·　单人街机防守　·　键盘 / 触屏　·　可离线游玩
 

@@ -1,6 +1,6 @@
 # Battle City · Modern Edition
 
-[简体中文](README.md) · **English**
+**[▶ Play in your browser](https://yuehua-meng.github.io/battle-city-modern/)** · [简体中文](README.md) · **English**
 
 **Single-player arcade defense** · Keyboard and touch controls · Play offline
 
